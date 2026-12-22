@@ -1,97 +1,493 @@
-<div class="container">
-  <mat-card class="converter-card">
-    <mat-card-header>
-      <mat-card-title>YouTube Converter</mat-card-title>
-      <mat-card-subtitle>Descarga archivos de audio y video de forma directa</mat-card-subtitle>
-    </mat-card-header>
+<div
+  class="relative min-h-screen w-full overflow-hidden bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-200 flex flex-col items-center justify-center px-4 py-10"
+>
+  <!-- Fondo sutil radial -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.08),_transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top,_rgba(129,140,248,0.12),_transparent_55%)]"
+  ></div>
 
-    <mat-card-content>
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Pegar enlace de YouTube</mat-label>
-        <input
-          matInput
-          [ngModel]="urlVideo()"
-          (ngModelChange)="urlVideo.set($event)"
-          placeholder="https://www.youtube.com/watch?v=..."
-          [disabled]="isLoading()"
-          required
-          #videoInput="ngModel"
-        />
-        <mat-icon matSuffix>link</mat-icon>
-
-        @if (
-          !isUrlValida() && (videoInput.dirty || videoInput.touched) && urlVideo().trim() !== ''
-        ) {
-          <mat-error>Formato de enlace no reconocido</mat-error>
-        }
-      </mat-form-field>
-
-      <div class="opciones-verticales">
-        <div class="bloque-opcion">
-          <label class="label-custom">Formato</label>
-          <mat-button-toggle-group
-            [value]="formatoSeleccionado()"
-            (change)="cambiarFormato($event.value)"
-            [disabled]="isLoading()"
-            name="formato"
-            class="toggle-group-full"
+  <!-- Tarjeta principal -->
+  <main class="relative z-10 w-full max-w-[440px]">
+    <div
+      class="rounded-2xl border border-zinc-200/80 bg-white/95 p-6 sm:p-7 shadow-xl shadow-zinc-900/[0.04] backdrop-blur-xl dark:border-zinc-800/90 dark:bg-zinc-900/90 dark:shadow-2xl dark:shadow-black/50 transition-colors duration-200"
+    >
+      <!-- Cabecera + Botón de Tema -->
+      <header class="mb-6 flex items-start justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-white shadow-sm dark:bg-white dark:text-zinc-950"
           >
-            <mat-button-toggle value="mp3">
-              <mat-icon>music_note</mat-icon>Audio MP3
-            </mat-button-toggle>
-
-            <mat-button-toggle value="mp4">
-              <mat-icon>videocam</mat-icon>Video MP4
-            </mat-button-toggle>
-          </mat-button-toggle-group>
-        </div>
-
-        <div class="bloque-opcion">
-          <label class="label-custom">Calidad</label>
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Seleccionar opción</mat-label>
-            <mat-select
-              [ngModel]="calidadSeleccionada()"
-              (ngModelChange)="calidadSeleccionada.set($event)"
-              [disabled]="isLoading()"
+            <svg
+              class="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
             >
-              @for (opcion of opcionesCalidad(); track opcion.value) {
-                <mat-option [value]="opcion.value">{{ opcion.label }}</mat-option>
-              }
-            </mat-select>
-            <mat-icon matSuffix>tune</mat-icon>
-          </mat-form-field>
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white leading-tight">
+              Media Converter
+            </h1>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+              YouTube y X · Audio MP3 y Video MP4
+            </p>
+          </div>
         </div>
+
+        <button
+          type="button"
+          (click)="themeService.toggle()"
+          [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+          [title]="themeService.isDark() ? 'Modo claro' : 'Modo oscuro'"
+          class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors"
+        >
+          @if (themeService.isDark()) {
+            <!-- Sol -->
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+          } @else {
+            <!-- Luna -->
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          }
+        </button>
+      </header>
+
+      <form #converterForm="ngForm" (ngSubmit)="convertir(converterForm)" class="space-y-5">
+        <!-- Campo URL -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label
+              for="urlVideoInput"
+              class="text-xs font-medium text-zinc-700 dark:text-zinc-300"
+            >
+              Enlace del video
+            </label>
+
+            @if (plataformaDetectada(); as plataforma) {
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors"
+                [class]="
+                  plataforma === 'youtube'
+                    ? 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-200 dark:bg-red-500/15 dark:text-red-300 dark:ring-red-500/30'
+                    : 'bg-zinc-100 text-zinc-800 ring-1 ring-inset ring-zinc-300 dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700'
+                "
+              >
+                @if (plataforma === 'youtube') {
+                  <svg class="h-3 w-3 fill-current" viewBox="0 0 24 24">
+                    <path
+                      d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"
+                    />
+                  </svg>
+                  YouTube
+                } @else {
+                  <svg class="h-2.5 w-2.5 fill-current" viewBox="0 0 24 24">
+                    <path
+                      d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+                    />
+                  </svg>
+                  X (Twitter)
+                }
+              </span>
+            }
+          </div>
+
+          <div class="relative flex items-center">
+            <svg
+              class="pointer-events-none absolute left-3.5 h-4 w-4 text-zinc-400 dark:text-zinc-500"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+
+            <input
+              id="urlVideoInput"
+              type="text"
+              name="urlVideo"
+              autocomplete="off"
+              [ngModel]="urlVideo()"
+              (ngModelChange)="urlVideo.set($event)"
+              placeholder="https://youtube.com/watch?v=... o https://x.com/.../status/..."
+              [disabled]="isLoading()"
+              required
+              #videoInput="ngModel"
+              class="h-12 w-full rounded-xl border bg-zinc-50/70 pl-10 pr-10 text-sm text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-950/60 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:bg-zinc-950 transition-all"
+              [class]="
+                !isUrlValida() && (videoInput.dirty || videoInput.touched) && urlVideo().trim() !== ''
+                  ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20 dark:border-red-500/70 dark:focus:ring-red-500/20'
+                  : 'border-zinc-200 focus:border-zinc-900 focus:ring-zinc-900/10 dark:border-zinc-800 dark:focus:border-zinc-500 dark:focus:ring-white/10'
+              "
+            />
+
+            @if (urlVideo().length > 0 && !isLoading()) {
+              <button
+                type="button"
+                (click)="limpiarUrl(converterForm)"
+                aria-label="Limpiar enlace"
+                class="absolute right-2.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors"
+              >
+                <svg
+                  class="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+            }
+          </div>
+
+          @if (
+            !isUrlValida() && (videoInput.dirty || videoInput.touched) && urlVideo().trim() !== ''
+          ) {
+            <p class="text-xs text-red-600 dark:text-red-400">
+              Enlace no reconocido. Ingresa una URL válida de YouTube o X.
+            </p>
+          }
+
+          <!-- Vista previa instantánea de YouTube (oEmbed) -->
+          @if (isLoadingPreview()) {
+            <div
+              class="mt-2 flex items-center gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-2.5 dark:border-zinc-800 dark:bg-zinc-950/60 animate-pulse"
+            >
+              <div class="h-14 w-24 shrink-0 rounded-lg bg-zinc-200 dark:bg-zinc-800"></div>
+              <div class="flex-1 space-y-2">
+                <div class="h-3 w-4/5 rounded bg-zinc-200 dark:bg-zinc-800"></div>
+                <div class="h-2.5 w-2/5 rounded bg-zinc-200 dark:bg-zinc-800"></div>
+              </div>
+            </div>
+          } @else if (videoPreview(); as preview) {
+            <div
+              class="mt-2 flex items-center gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-2.5 dark:border-zinc-800 dark:bg-zinc-950/60"
+            >
+              @if (preview.thumbnailUrl) {
+                <img
+                  [src]="preview.thumbnailUrl"
+                  [alt]="preview.title"
+                  loading="lazy"
+                  class="h-14 w-24 shrink-0 rounded-lg object-cover bg-zinc-200 dark:bg-zinc-800"
+                />
+              }
+              <div class="min-w-0 flex-1">
+                <p
+                  class="line-clamp-2 text-xs font-medium leading-snug text-zinc-900 dark:text-zinc-100"
+                >
+                  {{ preview.title }}
+                </p>
+                <p class="mt-1 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
+                  {{ preview.authorName }}
+                </p>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Selector de Formato (Segmented Control) -->
+        <div class="space-y-2">
+          <span class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">Formato</span>
+          <div
+            role="radiogroup"
+            aria-label="Formato de descarga"
+            class="grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-950/80 border border-zinc-200/70 dark:border-zinc-800/80"
+          >
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="formatoSeleccionado() === 'mp3'"
+              [disabled]="isLoading()"
+              (click)="cambiarFormato('mp3')"
+              class="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-60"
+              [class]="
+                formatoSeleccionado() === 'mp3'
+                  ? 'bg-white text-zinc-950 shadow-sm dark:bg-zinc-800 dark:text-white'
+                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+              "
+            >
+              <svg
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+              Audio MP3
+            </button>
+
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="formatoSeleccionado() === 'mp4'"
+              [disabled]="isLoading()"
+              (click)="cambiarFormato('mp4')"
+              class="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-60"
+              [class]="
+                formatoSeleccionado() === 'mp4'
+                  ? 'bg-white text-zinc-950 shadow-sm dark:bg-zinc-800 dark:text-white'
+                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+              "
+            >
+              <svg
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+                <rect x="2" y="6" width="14" height="12" rx="2" />
+              </svg>
+              Video MP4
+            </button>
+          </div>
+        </div>
+
+        <!-- Selector de Calidad (Pills directos) -->
+        <div class="space-y-2">
+          <span class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">Calidad</span>
+          <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Calidad de descarga">
+            @for (opcion of opcionesCalidad(); track opcion.value) {
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="calidadSeleccionada() === opcion.value"
+                [disabled]="isLoading()"
+                (click)="seleccionarCalidad(opcion.value)"
+                class="flex cursor-pointer flex-col items-center justify-center rounded-xl border px-2 py-2.5 text-center transition-all disabled:cursor-not-allowed disabled:opacity-60"
+                [class]="
+                  calidadSeleccionada() === opcion.value
+                    ? 'border-zinc-900 bg-zinc-900 text-white shadow-sm dark:border-white dark:bg-white dark:text-zinc-950'
+                    : 'border-zinc-200 bg-zinc-50/70 text-zinc-700 hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/70'
+                "
+              >
+                <span class="text-xs font-semibold leading-tight">{{ opcion.label }}</span>
+                <span
+                  class="mt-0.5 text-[11px] leading-tight"
+                  [class]="
+                    calidadSeleccionada() === opcion.value
+                      ? 'text-zinc-300 dark:text-zinc-600'
+                      : 'text-zinc-400 dark:text-zinc-500'
+                  "
+                >
+                  {{ opcion.sublabel }}
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Barra de progreso -->
+        @if (isLoading()) {
+          <div
+            class="space-y-2.5 rounded-xl border border-zinc-200/80 bg-zinc-50 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/60"
+          >
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="text-zinc-600 dark:text-zinc-300 truncate">{{ statusMessage() }}</span>
+              @if (progressPercent() > 0) {
+                <span class="shrink-0 font-semibold tabular-nums text-zinc-900 dark:text-white">
+                  {{ progressPercent() }}%
+                </span>
+              }
+            </div>
+
+            <div class="relative h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+              @if (progressPercent() === 0) {
+                <div
+                  class="animate-indeterminate-bar h-full rounded-full bg-zinc-900 dark:bg-white"
+                ></div>
+              } @else {
+                <div
+                  class="h-full rounded-full bg-zinc-900 dark:bg-white transition-all duration-200 ease-out"
+                  [style.width.%]="progressPercent()"
+                ></div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Botón de acción -->
+        <div class="pt-1">
+          @if (isLoading()) {
+            <button
+              type="button"
+              (click)="cancelar()"
+              class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 text-sm font-medium text-red-700 hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70 transition-colors"
+            >
+              <svg
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+              Cancelar descarga
+            </button>
+          } @else {
+            <button
+              type="submit"
+              [disabled]="!isUrlValida()"
+              class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-zinc-900 text-sm font-medium text-white shadow-sm hover:bg-zinc-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400 disabled:shadow-none dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-600 transition-all"
+            >
+              <svg
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Descargar {{ formatoSeleccionado().toUpperCase() }}
+            </button>
+          }
+        </div>
+      </form>
+    </div>
+
+    <p class="mt-4 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
+      Sin anuncios · Descarga directa en MP3 y MP4
+    </p>
+  </main>
+
+  <!-- Notificación Toast flotante -->
+  @if (toast(); as currentToast) {
+    <div
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-6 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-lg backdrop-blur-md transition-all"
+      [class]="
+        currentToast.type === 'success'
+          ? 'bg-emerald-600 text-white shadow-emerald-900/20'
+          : currentToast.type === 'error'
+            ? 'bg-red-600 text-white shadow-red-900/20'
+            : 'bg-zinc-800 text-white shadow-black/20 dark:bg-zinc-100 dark:text-zinc-900'
+      "
+    >
+      <div class="flex items-center gap-2.5 min-w-0">
+        @if (currentToast.type === 'success') {
+          <svg
+            class="h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        } @else if (currentToast.type === 'error') {
+          <svg
+            class="h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+        } @else {
+          <svg
+            class="h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+        }
+        <span class="break-words">{{ currentToast.message }}</span>
       </div>
 
-      @if (isLoading()) {
-        <div class="loading-container">
-          <mat-progress-bar
-            [mode]="progressPercent() === 0 ? 'indeterminate' : 'determinate'"
-            [value]="progressPercent()"
-            color="primary"
-          >
-          </mat-progress-bar>
-
-          <p class="loading-text">
-            {{ statusMessage() }}
-            @if (progressPercent() > 0) {
-              <span class="percent-counter">{{ progressPercent() }}%</span>
-            }
-          </p>
-        </div>
-      }
-    </mat-card-content>
-
-    <mat-card-actions align="end">
       <button
-        mat-raised-button
-        color="primary"
-        (click)="convertir()"
-        [disabled]="isLoading() || !isUrlValida()"
+        type="button"
+        (click)="cerrarToast()"
+        aria-label="Cerrar notificación"
+        class="shrink-0 cursor-pointer rounded-lg p-1 opacity-80 hover:opacity-100 transition-opacity"
       >
-        Descargar archivo
+        <svg
+          class="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
       </button>
-    </mat-card-actions>
-  </mat-card>
+    </div>
+  }
 </div>

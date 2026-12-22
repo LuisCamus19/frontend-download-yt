@@ -1,5 +1,10 @@
 export interface DownloadRequest {
   url: string;
   quality: string;
-  format?: 'mp3' | 'mp4';
+}
+
+export interface VideoPreview {
+  title: string;
+  authorName: string;
+  thumbnailUrl: string;
 }
